@@ -383,16 +383,82 @@ export class Viewport {
   // ---------------------------------------------------------------- navigation
   _bindEvents() {
     const el = this.canvas;
+    this._touchPoints = new Map();
+    this._touchGesture = null;
     el.addEventListener('contextmenu', (e) => e.preventDefault());
     el.addEventListener('pointerdown', (e) => this._pointerDown(e));
-    el.addEventListener('pointermove', (e) => { if (!this.navigating && this.handlers.hover) this.handlers.hover(e); });
+    el.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch' && this._touchPoints?.has(e.pointerId)) {
+        this._touchPoints.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (this._touchPoints.size >= 2) {
+          this._moveTouchGesture();
+          return;
+        }
+      }
+      if (!this.navigating && this.handlers.hover) this.handlers.hover(e);
+    });
+    const endTouch = (e) => {
+      if (e.pointerType !== 'touch' || !this._touchPoints?.has(e.pointerId)) return;
+      this._touchPoints.delete(e.pointerId);
+      this._touchGesture = null;
+      this.navigating = false;
+      if (this._touchPoints.size >= 2) this._beginTouchGesture();
+    };
+    el.addEventListener('pointerup', endTouch);
+    el.addEventListener('pointercancel', endTouch);
+    el.addEventListener('lostpointercapture', endTouch);
     el.addEventListener('pointerleave', (e) => { if (this.handlers.leave) this.handlers.leave(e); });
     el.addEventListener('dblclick', (e) => { if (this.handlers.dblclick) this.handlers.dblclick(e); });
     el.addEventListener('wheel', (e) => this._wheel(e), { passive: false });
   }
 
+  _beginTouchGesture() {
+    const pts = [...this._touchPoints.values()];
+    if (pts.length < 2) return;
+    const dx = pts[1].x - pts[0].x, dy = pts[1].y - pts[0].y;
+    this._touchGesture = {
+      distance: Math.max(1, Math.hypot(dx, dy)),
+      centerX: (pts[0].x + pts[1].x) / 2,
+      centerY: (pts[0].y + pts[1].y) / 2,
+    };
+    this._anim = null;
+    this.navigating = true;
+  }
+
+  _moveTouchGesture() {
+    const pts = [...this._touchPoints.values()];
+    if (pts.length < 2) return;
+    if (!this._touchGesture) { this._beginTouchGesture(); return; }
+    const dx = pts[1].x - pts[0].x, dy = pts[1].y - pts[0].y;
+    const distance = Math.max(1, Math.hypot(dx, dy));
+    const centerX = (pts[0].x + pts[1].].x) / 2;
+    const centerY = (pts[0].y + pts[1].y) / 2;
+    const gesture = this._touchGesture;
+    const zoom = Math.min(4, Math.max(0.25, gesture.distance / distance));
+    this.radius = Math.min(60000, Math.max(1, this.radius * zoom));
+    const upp = this.unitsPerPixel(this.target);
+    const right = new THREE.Vector3().setFromMatrixColumn(this.camera.matrixWorld, 0);
+    const up = new THREE.Vector3().setFromMatrixColumn(this.camera.matrixWorld, 1);
+    this.target.addScaledVector(right, -(centerX - gesture.centerX) * upp)
+      .addScaledVector(up, (centerY - gesture.centerY) * upp);
+    gesture.distance = distance;
+    gesture.centerX = centerX;
+    gesture.centerY = centerY;
+    this.requestRender();
+  }
+
   _pointerDown(e) {
     const el = this.canvas;
+    if (e.pointerType === 'touch') {
+      this._touchPoints.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (this._touchPoints.size === 1) {
+        if (this.handlers.leftDown) this.handlers.leftDown(e);
+      } else {
+        e.preventDefault();
+        this._beginTouchGesture();
+      }
+      return;
+    }
     let mode = null;
     if (e.button === 2) mode = e.shiftKey ? 'pan' : 'orbit';
     else if (e.button === 1) mode = 'pan';
