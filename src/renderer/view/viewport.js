@@ -389,16 +389,34 @@ export class Viewport {
     el.addEventListener('pointerdown', (e) => this._pointerDown(e));
     el.addEventListener('pointermove', (e) => {
       if (e.pointerType === 'touch' && this._touchPoints?.has(e.pointerId)) {
-        this._touchPoints.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        const point = this._touchPoints.get(e.pointerId);
+        const dx = e.clientX - point.x, dy = e.clientY - point.y;
+        point.x = e.clientX;
+        point.y = e.clientY;
         if (this._touchPoints.size >= 2) {
           this._moveTouchGesture();
           return;
         }
+        // A single-finger drag orbits; a stationary touch remains a tap/select.
+        if (Math.hypot(e.clientX - point.startX, e.clientY - point.startY) > 5) {
+          point.moved = true;
+          this._anim = null;
+          this.navigating = true;
+          const speed = this.settings.orbitSpeed || 1;
+          this.theta -= dx * 0.0085 * speed;
+          this.phi = Math.min(Math.PI - 0.0006, Math.max(0.0006, this.phi - dy * 0.0085 * speed));
+          this.requestRender();
+        }
+        return;
       }
       if (!this.navigating && this.handlers.hover) this.handlers.hover(e);
     });
     const endTouch = (e) => {
       if (e.pointerType !== 'touch' || !this._touchPoints?.has(e.pointerId)) return;
+      const point = this._touchPoints.get(e.pointerId);
+      if (this._touchPoints.size === 1 && !point.moved && this.handlers.leftDown) {
+        this.handlers.leftDown(e);
+      }
       this._touchPoints.delete(e.pointerId);
       this._touchGesture = null;
       this.navigating = false;
@@ -450,11 +468,10 @@ export class Viewport {
   _pointerDown(e) {
     const el = this.canvas;
     if (e.pointerType === 'touch') {
-      this._touchPoints.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      this._touchPoints.set(e.pointerId, { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, moved: false });
       try { el.setPointerCapture(e.pointerId); } catch { /* pointer may already be captured */ }
-      if (this._touchPoints.size === 1) {
-        if (this.handlers.leftDown) this.handlers.leftDown(e);
-      } else {
+      if (this._touchPoints.size > 1) {
+        for (const point of this._touchPoints.values()) point.moved = true;
         e.preventDefault();
         this._beginTouchGesture();
       }
