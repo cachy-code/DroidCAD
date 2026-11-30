@@ -451,6 +451,7 @@ export class Viewport {
     const el = this.canvas;
     if (e.pointerType === 'touch') {
       this._touchPoints.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      try { el.setPointerCapture(e.pointerId); } catch { /* pointer may already be captured */ }
       if (this._touchPoints.size === 1) {
         if (this.handlers.leftDown) this.handlers.leftDown(e);
       } else {
