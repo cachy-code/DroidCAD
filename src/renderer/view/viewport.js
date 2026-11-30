@@ -411,10 +411,10 @@ export class Viewport {
       }
       if (!this.navigating && this.handlers.hover) this.handlers.hover(e);
     });
-    const endTouch = (e) => {
+    const endTouch = (e, allowTap = false) => {
       if (e.pointerType !== 'touch' || !this._touchPoints?.has(e.pointerId)) return;
       const point = this._touchPoints.get(e.pointerId);
-      if (this._touchPoints.size === 1 && !point.moved && this.handlers.leftDown) {
+      if (allowTap && this._touchPoints.size === 1 && !point.moved && this.handlers.leftDown) {
         this.handlers.leftDown(e);
       }
       this._touchPoints.delete(e.pointerId);
@@ -422,9 +422,9 @@ export class Viewport {
       this.navigating = false;
       if (this._touchPoints.size >= 2) this._beginTouchGesture();
     };
-    el.addEventListener('pointerup', endTouch);
-    el.addEventListener('pointercancel', endTouch);
-    el.addEventListener('lostpointercapture', endTouch);
+    el.addEventListener('pointerup', (e) => endTouch(e, true));
+    el.addEventListener('pointercancel', (e) => endTouch(e));
+    el.addEventListener('lostpointercapture', (e) => endTouch(e));
     el.addEventListener('pointerleave', (e) => { if (this.handlers.leave) this.handlers.leave(e); });
     el.addEventListener('dblclick', (e) => { if (this.handlers.dblclick) this.handlers.dblclick(e); });
     el.addEventListener('wheel', (e) => this._wheel(e), { passive: false });
