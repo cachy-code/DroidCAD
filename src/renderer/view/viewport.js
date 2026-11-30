@@ -431,7 +431,7 @@ export class Viewport {
     if (!this._touchGesture) { this._beginTouchGesture(); return; }
     const dx = pts[1].x - pts[0].x, dy = pts[1].y - pts[0].y;
     const distance = Math.max(1, Math.hypot(dx, dy));
-    const centerX = (pts[0].x + pts[1].].x) / 2;
+    const centerX = (pts[0].x + pts[1].x) / 2;
     const centerY = (pts[0].y + pts[1].y) / 2;
     const gesture = this._touchGesture;
     const zoom = Math.min(4, Math.max(0.25, gesture.distance / distance));
