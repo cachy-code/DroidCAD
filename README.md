@@ -1,3 +1,8 @@
+This is a version of DabbleCAD for Android.
+It is packaged using Capacitor. As of now no changes to application code have been made.
+
+
+# UPSTREAM README BELOW
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png">
