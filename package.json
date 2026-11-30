@@ -26,6 +26,7 @@
     "test:packaged": "node tools/test.js --packaged"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.6.3",
     "@fontsource/roboto": "^5.3.0",
     "clipper-lib": "^6.4.2",
     "electron": "^45.3.2",
@@ -49,5 +50,9 @@
   "engines": {
     "node": ">=24 <25"
   },
-  "private": true
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3"
+  }
 }
