@@ -208,7 +208,7 @@ input, textarea { user-select: text; -webkit-user-select: text; }
 .side-search .input { width: 100%; padding-left: 28px; }
 .side-search .icon { position: absolute; left: 18px; top: 7px; color: var(--muted); }
 .shape-grid { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px 10px 12px; align-content: start; }
-.shape-tile { position: relative; display: flex; flex-direction: column; align-items: center; border: 1px solid transparent; border-radius: 8px; background: var(--tile); cursor: grab; padding: 4px 2px 5px; touch-action: none; }
+.shape-tile { position: relative; display: flex; flex-direction: column; align-items: center; border: 1px solid transparent; border-radius: 8px; background: var(--tile); cursor: grab; padding: 4px 2px 5px; touch-action: pan-y; }
 .shape-tile:hover { border-color: var(--accent); }
 .shape-tile img, .shape-tile .thumb-ph { width: 72px; height: 72px; pointer-events: none; }
 .shape-tile span { font-size: 11px; text-align: center; line-height: 1.15; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
