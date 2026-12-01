@@ -14,6 +14,34 @@ It is packaged using Capacitor. As of now no changes to application code have be
 
 **One offline, open-source app for 3D design, laser projects, and depth maps.**
 
+## Update: 30 November 2026 (version 1.5.13)
+
+New since version 1.5.0:
+
+- **Android app (experimental):** the same editor on a tablet or phone. Get the `.apk` from the
+  [latest release](https://github.com/DJMcNewgent/DabbleCAD/releases/latest); see
+  [Touch screens and Android](#touch-screens-and-android).
+- **Touch gestures:** one finger orbits, two fingers pan and zoom, press and hold opens the menu
+  or starts a selection box. Small windows and screens get a layout that fits.
+- **Exact sizes in the Shape panel:** Length, Width and Height for boxes, cylinders and polygons;
+  Diameter and Height for the tube. Radius, bevel, wall thickness and rounded edges stay the same
+  size in millimetres when a shape is resized.
+- **Smoother curves:** bevel and edge Segments go up to 120, with an Auto option that picks just
+  enough for a smooth print.
+- **Tube:** starts shorter so you can see through it, and rounding its edges is instant and keeps
+  the hole open.
+- **Placing shapes:** a new shape lands on the face under the pointer, which lights up green
+  (hold Ctrl for the workplane). Align can now line shapes up to one shape that stays put.
+- **Handles:** a dashed height line through the middle of the shape, a height handle that moves
+  to the underside when you look from below, and a box to type a rotation angle.
+- **New shape:** Diamond Prism, in More Shapes.
+- **Starts on more computers:** falls back to software rendering without a usable graphics card,
+  and follows the system's light or dark setting.
+- **Installers:** Windows builds are code-signed. The Linux AppImage no longer needs libfuse2
+  and can be updated with AppImageUpdate.
+
+Every version is listed under [Releases](https://github.com/DJMcNewgent/DabbleCAD/releases).
+
 DabbleCAD puts four maker tools in a single desktop app, saved together in one design:
 
 - **3D Design:** shape-based modeling inspired by Tinkercad. Drag shapes onto a
@@ -31,7 +59,7 @@ without exporting and re-importing between apps. DabbleCAD runs locally, your de
 stay on your computer, and it needs no account and no internet connection.
 
 **[Download the latest release](https://github.com/DJMcNewgent/DabbleCAD/releases/latest)**
-for Windows or Mac. It is free, and there is nothing to sign up for.
+for Windows, Mac, Linux or Android. It is free, and there is nothing to sign up for.
 See [first launch](#first-launch) for the one-time security prompt.
 
 [All releases](https://github.com/DJMcNewgent/DabbleCAD/releases) ·
@@ -364,6 +392,22 @@ chooses where exported models, G-code, and pictures are saved; turn off "Ask whe
 save each time" to save there without a prompt. If the graphics driver crashes
 repeatedly, the app can fall back to software rendering (Windows and Linux; a Mac needs a working GPU).
 
+### Touch screens and Android
+
+On a touch screen (an Android tablet or phone, or a Windows touch screen):
+
+- **Orbit:** drag one finger on empty space.
+- **Pan and zoom:** drag two fingers, pinch to zoom.
+- **Select and move:** tap a shape, drag it with one finger.
+- **Menu:** press and hold a shape.
+- **Select several shapes:** press and hold empty space, then drag a box over them.
+
+The Android app is experimental. It is the same editor in a small native shell: designs are
+kept inside the app, **Import** and **Export** use the Android file picker, and a tablet in
+landscape is the comfortable size (on a phone the shapes panel slides in from the right).
+Not available on Android yet: USB connections to lasers and CNC machines (network
+controllers with a WebSocket port work), opening a slicer, system fonts, and in-app updates.
+
 ## Run from source
 
 Requires **Node.js 24.x**, npm, and a desktop session. Node.js is not needed to run
@@ -382,6 +426,7 @@ npm start
 - `npm run package:win`: Windows installer and portable ZIP; run on Windows.
 - `npm run package:mac`: Intel and Apple Silicon DMG/ZIP builds; run on macOS.
 - `npm run package:linux`: x64 AppImage; run on Linux.
+- `npm run package:android`: debug APK; needs JDK 21 and the Android SDK (see [RELEASING.md](RELEASING.md)).
 - `npm run test:packaged`: run the same offline suites against the packaged app
   for the host architecture.
 
